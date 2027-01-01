@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MARINO ONLINE SYSTEM</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f1f4f8;color:#172033}
+header{background:#063b35;color:white;padding:22px 16px}
+header h2{margin:0}
+header p{margin:8px 0 0}
+nav{display:flex;overflow:auto;background:#fff;padding:10px;gap:8px}
+nav button{padding:12px;border:0;background:#e5efed;border-radius:8px}
+main{padding:16px;max-width:850px;margin:auto}
+h3{color:#075b4e}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:white;padding:18px;border-radius:12px;box-shadow:0 2px 8px #0001}
+.card strong{font-size:23px;color:#087b65}
+section{display:none}
+section.active{display:block}
+input,button{font:inherit}
+input{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd5d2;border-radius:7px}
+.action{background:#087b65;color:white;border:0;padding:12px;border-radius:7px;margin-top:8px}
+.item{background:white;padding:12px;margin:8px 0;border-radius:8px}
+footer{text-align:center;padding:25px;color:#667}
+</style>
+</head>
+<body>
+<header>
+<h2>MARINO ONLINE SYSTEM</h2>
+<p>Mfumo wako wa biashara na usimamizi</p>
+</header>
+<nav>
+<button onclick="show('home')">Nyumbani</button>
+<button onclick="show('customers')">Wateja</button>
+<button onclick="show('products')">Bidhaa</button>
+<button onclick="show('finance')">Fedha</button>
+<button onclick="show('reports')">Ripoti</button>
+</nav>
+<main>
+<section id="home" class="active">
+<h3>Karibu MARINO ONLINE SYSTEM</h3>
+<div class="cards">
+<div class="card">Wateja<strong id="nc">0</strong></div>
+<div class="card">Bidhaa<strong id="np">0</strong></div>
+<div class="card">Mapato<strong id="income">TZS 0</strong></div>
+<div class="card">Matumizi<strong id="expense">TZS 0</strong></div>
+</div>
+</section>
+<section id="customers">
+<h3>Usimamizi wa Wateja</h3>
+<input id="customer" placeholder="Jina la mteja">
+<button class="action" onclick="addCustomer()">Hifadhi Mteja</button>
+<div id="customerList"></div>
+</section>
+<section id="products">
+<h3>Bidhaa na Stoo</h3>
+<input id="product" placeholder="Jina la bidhaa">
+<input id="price" type="number" placeholder="Bei ya bidhaa (TZS)">
+<button class="action" onclick="addProduct()">Hifadhi Bidhaa</button>
+<div id="productList"></div>
+</section>
+<section id="finance">
+<h3>Usimamizi wa Fedha</h3>
+<input id="amount" type="number" placeholder="Kiasi cha fedha (TZS)">
+<button class="action" onclick="addMoney('income')">Ongeza Mapato</button>
+<button class="action" onclick="addMoney('expense')">Ongeza Matumizi</button>
+</section>
+<section id="reports">
+<h3>Ripoti</h3>
+<div id="report"></div>
+</section>
+</main>
+<footer>© 2027 MARINO ONLINE SYSTEM</footer>
+<script>
+let customers=JSON.parse(localStorage.getItem('customers')||'[]');
+let products=JSON.parse(localStorage.getItem('products')||'[]');
+let income=Number(localStorage.getItem('income')||0);
+let expense=Number(localStorage.getItem('expense')||0);
+function save(){
+localStorage.setItem('customers',JSON.stringify(customers));
+localStorage.setItem('products',JSON.stringify(products));
+localStorage.setItem('income',income);
+localStorage.setItem('expense',expense);
+render();
+}
+function show(id){
+document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+render();
+}
+function addCustomer(){
+let v=document.getElementById('customer').value.trim();
+if(!v)return alert('Weka jina la mteja');
+customers.push(v);document.getElementById('customer').value='';save();
+}
+function addProduct(){
+let n=document.getElementById('product').value.trim();
+let p=Number(document.getElementById('price').value);
+if(!n||p<=0)return alert('Weka jina na bei sahihi');
+products.push({name:n,price:p});
+document.getElementById('product').value='';
+document.getElementById('price').value='';save();
+}
+function addMoney(type){
+let a=Number(document.getElementById('amount').value);
+if(a<=0)return alert('Weka kiasi sahihi');
+if(type==='income')income+=a;else expense+=a;
+document.getElementById('amount').value='';save();
+}
+function render(){
+document.getElementById('nc').textContent=customers.length;
+document.getElementById('np').textContent=products.length;
+document.getElementById('income').textContent='TZS '+income.toLocaleString();
+document.getElementById('expense').textContent='TZS '+expense.toLocaleString();
+document.getElementById('customerList').innerHTML=customers.map(x=>'<div class="item">'+x+'</div>').join('');
+document.getElementById('productList').innerHTML=products.map(x=>'<div class="item">'+x.name+' — TZS '+x.price.toLocaleString()+'</div>').join('');
+document.getElementById('report').innerHTML='Mapato: TZS '+income.toLocaleString()+'<br>Matumizi: TZS '+expense.toLocaleString()+'<br>Salio: TZS '+(income-expense).toLocaleString();
+}
+render();
+</script>
+</body>
+</html>
